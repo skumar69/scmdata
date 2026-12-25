@@ -1,0 +1,94 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment & secrets (keep example templates)
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+
+# Python bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+
+# Downloaded dataset cache & local CSV exports
+.cache/
+*.csv
+*.csv.part
+*.part
+
+# Testing & linter caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs & temporary files
+*.log
+*.pid
+*.tmp
+*.bak
+
+# Editor & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+.env.*
+!.env.example
+*.env
+!*.env.example
+
+# Python bytecode & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+
+# Downloaded dataset cache & local CSV exports
+.cache/
+*.csv
+*.csv.part
+*.part
+
+# Testing & linter caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Logs & temporary files
+*.log
+*.pid
+*.tmp
+*.bak
+
+# Editor & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

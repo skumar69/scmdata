@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCM Data Viewer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <!-- Auth Loading Screen -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading SCM Data Viewer…</p>
+    </div>
+  </div>
+
+  <!-- Login Screen (only displayed when auth_enabled=true and unauthenticated) -->
+  <div id="login-screen" class="login-screen" hidden>
+    <div class="login-card" role="dialog" aria-labelledby="login-title">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">SC</span>
+        <div>
+          <h1 id="login-title">SCM Data Viewer</h1>
+          <p class="muted">Sign in to browse the PostgreSQL warehouse</p>
+        </div>
+      </div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <div id="login-error" class="alert alert-error" role="alert" hidden></div>
+        <button id="login-submit" type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+      <div class="login-footer">
+        <button id="login-theme-toggle" type="button" class="btn btn-ghost btn-sm">Toggle theme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">SC</span>
+          <div>
+            <div class="brand-title">SCM Viewer</div>
+            <div id="db-status" class="db-status">PostgreSQL</div>
+          </div>
+        </div>
+        <button id="sidebar-close" type="button" class="btn btn-ghost btn-icon mobile-only" aria-label="Close navigation">×</button>
+      </div>
+
+      <nav class="nav-list">
+        <button type="button" class="nav-item" data-view="overview">
+          <span class="nav-label">Overview</span>
+          <span class="nav-badge">KPIs</span>
+        </button>
+        <div class="nav-section-title">Tables</div>
+        <div id="nav-tables"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="shortcuts-hint">
+          <kbd>/</kbd> search &middot; <kbd>[</kbd><kbd>]</kbd> pages &middot; <kbd>Esc</kbd> close
+        </div>
+        <div class="sidebar-actions">
+          <button id="theme-toggle" type="button" class="btn btn-ghost btn-sm" title="Switch light/dark theme">Dark mode</button>
+          <span id="auth-user-pill" class="user-pill" hidden></span>
+          <button id="logout-btn" type="button" class="btn btn-ghost btn-sm" hidden>Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" type="button" class="btn btn-ghost btn-icon mobile-only" aria-label="Open navigation">☰</button>
+          <div>
+            <h1 id="page-title" class="page-title">Overview</h1>
+            <p id="page-subtitle" class="page-subtitle">Supply Chain Management dataset summary</p>
+          </div>
+        </div>
+        <div id="topbar-meta" class="topbar-meta"></div>
+      </header>
+
+      <div id="global-banner" class="alert alert-error banner" role="alert" hidden></div>
+
+      <!-- Overview View -->
+      <main id="overview-view" class="content-scroll">
+        <section id="kpi-grid" class="kpi-grid" aria-label="Key metrics"></section>
+        <section id="charts-grid" class="charts-grid" aria-label="Dataset breakdowns"></section>
+      </main>
+
+      <!-- Table Explorer View -->
+      <main id="table-view" class="table-view" hidden>
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <div class="search-wrap">
+              <input id="search-input" type="search" placeholder="Search text or exact ID… (/)" autocomplete="off" aria-label="Global search">
+              <button id="search-clear" type="button" class="search-clear" title="Clear search" aria-label="Clear search" hidden>×</button>
+            </div>
+
+            <button id="add-filter-btn" type="button" class="btn btn-secondary btn-sm">+ Filter</button>
+
+            <div class="popover-anchor">
+              <button id="columns-btn" type="button" class="btn btn-secondary btn-sm" aria-expanded="false">Columns</button>
+              <div id="columns-popover" class="popover" hidden>
+                <div class="popover-header">
+                  <span>Visible Columns</span>
+                  <button id="columns-reset" type="button" class="btn btn-link btn-sm">Reset</button>
+                </div>
+                <div id="columns-list" class="columns-list"></div>
+              </div>
+            </div>
+
+            <label class="toggle-chip" title="Enrich foreign keys with human-readable labels">
+              <input id="joins-toggle" type="checkbox">
+              <span>Joined labels</span>
+            </label>
+
+            <label class="toggle-chip" title="Run exact COUNT(*) instead of pg_class estimate on unfiltered views">
+              <input id="exact-count-toggle" type="checkbox">
+              <span>Exact count</span>
+            </label>
+
+            <div class="toolbar-spacer"></div>
+
+            <label class="select-inline">
+              <span class="muted">Rows</span>
+              <select id="page-size-select" aria-label="Rows per page">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+              </select>
+            </label>
+
+            <button id="export-btn" type="button" class="btn btn-primary btn-sm">Export CSV</button>
+          </div>
+
+          <div id="filters-bar" class="filters-bar" hidden></div>
+        </div>
+
+        <div id="grid-wrap" class="grid-wrap" role="region" aria-label="Data table">
+          <table id="data-table" class="data-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+          <div id="table-empty" class="empty-state" hidden>
+            <p class="empty-title">No matching records</p>
+            <p class="muted">Try clearing your search term or adjusting active filters.</p>
+            <button id="empty-clear-btn" type="button" class="btn btn-secondary btn-sm">Clear filters</button>
+          </div>
+          <div id="table-loading" class="loading-overlay" hidden>
+            <div class="spinner" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <footer class="pagination-bar">
+          <div id="pagination-info" class="pagination-info muted"></div>
+          <div class="pagination-controls">
+            <label id="cursor-toggle-wrap" class="toggle-chip toggle-chip-sm" title="Use keyset cursor pagination when sorted by primary key">
+              <input id="cursor-mode-toggle" type="checkbox">
+              <span>Cursor mode</span>
+            </label>
+            <button id="page-first" type="button" class="btn btn-secondary btn-sm" title="First page">&laquo;</button>
+            <button id="page-prev" type="button" class="btn btn-secondary btn-sm" title="Previous page ([)">Prev</button>
+            <span id="page-jump-wrap" class="page-jump">
+              <span class="muted">Page</span>
+              <input id="page-input" type="number" min="1" value="1" aria-label="Jump to page">
+              <span id="page-total-label" class="muted"></span>
+            </span>
+            <button id="page-next" type="button" class="btn btn-secondary btn-sm" title="Next page (])">Next</button>
+            <button id="page-last" type="button" class="btn btn-secondary btn-sm" title="Last page">&raquo;</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Record Detail Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="detail-drawer" class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-header">
+      <div>
+        <div id="drawer-kicker" class="drawer-kicker"></div>
+        <h2 id="drawer-title" class="drawer-title">Record</h2>
+      </div>
+      <div class="drawer-header-actions">
+        <button id="drawer-back" type="button" class="btn btn-ghost btn-sm" hidden>&larr; Back</button>
+        <button id="drawer-close" type="button" class="btn btn-ghost btn-icon" aria-label="Close detail panel">×</button>
+      </div>
+    </div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
